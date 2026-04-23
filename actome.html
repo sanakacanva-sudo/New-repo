@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Actome.ai — Accelerating Drug Discovery with AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <style>
+    /* ===================== RESET & BASE ===================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #03060f;
+      --bg2: #060d1c;
+      --bg3: #0b1628;
+      --neon: #00f5c4;
+      --neon2: #0af;
+      --gold: #f0c060;
+      --text: #e8f0ff;
+      --muted: #8899bb;
+      --border: rgba(0,245,196,0.15);
+      --glass: rgba(10,20,45,0.65);
+      --radius: 16px;
+      --font-head: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    ul { list-style: none; }
+    img { max-width: 100%; display: block; }
+
+    /* ===================== SCROLLBAR ===================== */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--neon); border-radius: 99px; }
+
+    /* ===================== CANVAS BG ===================== */
+    #bg-canvas {
+      position: fixed; inset: 0; z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ===================== NOISE OVERLAY ===================== */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 1;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+      opacity: 0.4;
+    }
+
+    /* ===================== NAV ===================== */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 6vw;
+      height: 72px;
+      background: rgba(3,6,15,0.7);
+      backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--border);
+      transition: all 0.4s;
+    }
+    nav.scrolled { background: rgba(3,6,15,0.95); }
+    .nav-logo {
+      font-family: var(--font-head);
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .nav-logo span { color: var(--neon); }
+    .nav-links { display: flex; gap: 2.5rem; }
+    .nav-links a {
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      transition: color 0.25s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: -4px; left: 0; right: 0; height: 1px;
+      background: var(--neon);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s;
+    }
+    .nav-links a:hover { color: var(--neon); }
+    .nav-links a:hover::after { transform: scaleX(1); }
+    .nav-cta {
+      background: var(--neon);
+      color: var(--bg) !important;
+      padding: 0.5rem 1.4rem;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      transition: box-shadow 0.3s, transform 0.2s !important;
+    }
+    .nav-cta::after { display: none !important; }
+    .nav-cta:hover {
+      box-shadow: 0 0 24px rgba(0,245,196,0.5);
+      transform: translateY(-1px);
+      color: var(--bg) !important;
+    }
+    .hamburger { display: none; cursor: pointer; flex-direction: column; gap: 5px; }
+    .hamburger span { width: 24px; height: 2px; background: var(--neon); border-radius: 2px; transition: all 0.3s; }
+
+    /* ===================== HERO ===================== */
+    #hero {
+      position: relative; z-index: 2;
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center;
+      padding: 120px 6vw 80px;
+      overflow: hidden;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.4rem 1.2rem;
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--neon);
+      margin-bottom: 2rem;
+      background: rgba(0,245,196,0.05);
+      animation: fadeSlideDown 0.8s ease both;
+    }
+    .hero-badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      background: var(--neon);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--neon);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.7); }
+    }
+    .hero-title {
+      font-family: var(--font-head);
+      font-size: clamp(2.8rem, 7vw, 6rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.5rem;
+      animation: fadeSlideUp 0.9s 0.2s ease both;
+    }
+    .hero-title .line2 { color: var(--neon); }
+    .hero-title .accent { 
+      position: relative; display: inline-block;
+      background: linear-gradient(135deg, var(--neon), var(--neon2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      max-width: 680px;
+      font-size: 1.1rem;
+      color: var(--muted);
+      font-weight: 300;
+      margin: 0 auto 2.5rem;
+      animation: fadeSlideUp 0.9s 0.35s ease both;
+    }
+    .hero-actions {
+      display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+      animation: fadeSlideUp 0.9s 0.5s ease both;
+    }
+    .btn-primary {
+      padding: 0.85rem 2.2rem;
+      background: var(--neon);
+      color: var(--bg);
+      border-radius: 99px;
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+      transition: box-shadow 0.3s, transform 0.2s;
+    }
+    .btn-primary:hover {
+      box-shadow: 0 0 40px rgba(0,245,196,0.45);
+      transform: translateY(-2px);
+    }
+    .btn-outline {
+      padding: 0.85rem 2.2rem;
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      font-family: var(--font-head);
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text);
+      transition: border-color 0.3s, background 0.3s, transform 0.2s;
+    }
+    .btn-outline:hover {
+      border-color: var(--neon);
+      background: rgba(0,245,196,0.07);
+      transform: translateY(-2px);
+    }
+    .hero-stats {
+      display: flex; gap: 3rem; justify-content: center; flex-wrap: wrap;
+      margin-top: 5rem;
+      padding-top: 3rem;
+      border-top: 1px solid var(--border);
+      width: 100%;
+      animation: fadeSlideUp 0.9s 0.65s ease both;
+    }
+    .stat-item { text-align: center; }
+    .stat-num {
+      font-family: var(--font-head);
+      font-size: 2.8rem;
+      font-weight: 800;
+      line-height: 1;
+      background: linear-gradient(135deg, var(--neon), var(--neon2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label { font-size: 0.8rem; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 0.3rem; }
+
+    /* ===================== SECTION BASE ===================== */
+    section { position: relative; z-index: 2; padding: 100px 6vw; }
+    .section-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--neon);
+      margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 0.6rem;
+    }
+    .section-label::before {
+      content: '';
+      width: 28px; height: 1px;
+      background: var(--neon);
+    }
+    .section-title {
+      font-family: var(--font-head);
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.2rem;
+    }
+    .section-desc { color: var(--muted); max-width: 600px; font-size: 1.05rem; font-weight: 300; }
+
+    /* ===================== ABOUT ===================== */
+    #about { background: linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%); }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+      margin-top: 4rem;
+    }
+    .about-visual {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .about-img-wrap {
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      position: relative;
+    }
+    .about-img-wrap::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(0,245,196,0.1), transparent 60%);
+      z-index: 1;
+    }
+    .about-img-wrap img { width: 100%; height: 380px; object-fit: cover; filter: saturate(0.6) brightness(0.8); }
+    .about-card {
+      position: absolute; bottom: -20px; right: -20px;
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem 1.6rem;
+      z-index: 2;
+    }
+    .about-card-num {
+      font-family: var(--font-head);
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--neon);
+      line-height: 1;
+    }
+    .about-card-text { font-size: 0.78rem; color: var(--muted); }
+    .about-content .pills {
+      display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 2rem;
+    }
+    .pill {
+      padding: 0.35rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      font-size: 0.78rem;
+      color: var(--neon);
+      background: rgba(0,245,196,0.05);
+    }
+
+    /* ===================== SERVICES ===================== */
+    #services { background: var(--bg2); }
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 4rem;
+    }
+    .service-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2.5rem 2rem;
+      transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+      position: relative;
+      overflow: hidden;
+      cursor: default;
+    }
+    .service-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--neon), transparent);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+    .service-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 40px rgba(0,245,196,0.07);
+      border-color: rgba(0,245,196,0.35);
+    }
+    .service-card:hover::before { opacity: 1; }
+    .service-icon {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      background: rgba(0,245,196,0.08);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+      transition: background 0.3s;
+    }
+    .service-card:hover .service-icon { background: rgba(0,245,196,0.15); }
+    .service-card h3 {
+      font-family: var(--font-head);
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.8rem;
+    }
+    .service-card p { font-size: 0.9rem; color: var(--muted); line-height: 1.7; }
+    .service-list { margin-top: 1.2rem; display: flex; flex-direction: column; gap: 0.45rem; }
+    .service-list li {
+      font-size: 0.83rem;
+      color: var(--muted);
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .service-list li::before {
+      content: '';
+      width: 4px; height: 4px;
+      background: var(--neon);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ===================== TECHNOLOGY ===================== */
+    #technology { background: var(--bg); overflow: hidden; }
+    .tech-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 6rem;
+      align-items: center;
+      margin-top: 4rem;
+    }
+    .tech-diagram {
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      height: 420px;
+    }
+    .orbit-wrap {
+      position: relative;
+      width: 360px; height: 360px;
+    }
+    .orbit-center {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      width: 90px; height: 90px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--neon), var(--neon2));
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+      color: var(--bg);
+      text-align: center;
+      box-shadow: 0 0 60px rgba(0,245,196,0.3);
+      z-index: 5;
+    }
+    .orbit-ring {
+      position: absolute;
+      top: 50%; left: 50%;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      transform: translate(-50%, -50%);
+    }
+    .orbit-ring-1 { width: 160px; height: 160px; animation: spinOrbit 8s linear infinite; }
+    .orbit-ring-2 { width: 260px; height: 260px; animation: spinOrbit 14s linear infinite reverse; }
+    .orbit-ring-3 { width: 360px; height: 360px; animation: spinOrbit 20s linear infinite; }
+    @keyframes spinOrbit { from { transform: translate(-50%,-50%) rotate(0deg); } to { transform: translate(-50%,-50%) rotate(360deg); } }
+    .orbit-dot {
+      position: absolute;
+      width: 10px; height: 10px;
+      background: var(--neon);
+      border-radius: 50%;
+      box-shadow: 0 0 12px var(--neon);
+    }
+    .orbit-ring-1 .orbit-dot { top: -5px; left: 50%; transform: translateX(-50%); }
+    .orbit-ring-2 .orbit-dot { top: -5px; left: 50%; transform: translateX(-50%); }
+    .orbit-ring-3 .orbit-dot { top: -5px; left: 50%; transform: translateX(-50%); }
+    .orbit-label {
+      position: absolute;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.5rem 0.9rem;
+      font-size: 0.72rem;
+      font-weight: 500;
+      white-space: nowrap;
+      backdrop-filter: blur(10px);
+    }
+    .ol1 { top: 22px; left: -30px; }
+    .ol2 { top: 22px; right: -30px; }
+    .ol3 { bottom: 22px; left: -20px; }
+    .ol4 { bottom: 22px; right: -20px; }
+    .ol5 { top: 50%; left: -80px; transform: translateY(-50%); }
+    .ol6 { top: 50%; right: -80px; transform: translateY(-50%); }
+    .tech-features { display: flex; flex-direction: column; gap: 1.2rem; margin-top: 2.5rem; }
+    .tech-feature {
+      display: flex; gap: 1rem; align-items: flex-start;
+      padding: 1.2rem 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--glass);
+      transition: border-color 0.3s, background 0.3s;
+    }
+    .tech-feature:hover { border-color: rgba(0,245,196,0.35); background: rgba(0,245,196,0.04); }
+    .tf-icon {
+      font-size: 1.2rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .tech-feature h4 { font-family: var(--font-head); font-size: 0.95rem; font-weight: 700; margin-bottom: 0.2rem; }
+    .tech-feature p { font-size: 0.83rem; color: var(--muted); }
+
+    /* ===================== WHY US ===================== */
+    #why { background: var(--bg2); }
+    .why-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2rem;
+      margin-top: 4rem;
+    }
+    .why-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .why-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+    .why-card.highlight {
+      background: linear-gradient(135deg, rgba(0,245,196,0.07), rgba(0,170,255,0.05));
+      border-color: rgba(0,245,196,0.3);
+      grid-column: 1 / -1;
+    }
+    .why-metric {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem;
+      margin-top: 1.5rem;
+    }
+    .metric-item { text-align: center; }
+    .metric-num {
+      font-family: var(--font-head);
+      font-size: 2.4rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--neon), var(--neon2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .metric-desc { font-size: 0.8rem; color: var(--muted); margin-top: 0.3rem; }
+    .why-card h3 { font-family: var(--font-head); font-size: 1.2rem; font-weight: 700; margin-bottom: 1rem; }
+    .check-list { display: flex; flex-direction: column; gap: 0.6rem; }
+    .check-list li {
+      font-size: 0.9rem;
+      display: flex; align-items: flex-start; gap: 0.7rem;
+    }
+    .check-list li::before {
+      content: '✓';
+      color: var(--neon);
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* ===================== MARKET ===================== */
+    #market { background: var(--bg); }
+    .market-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 4rem;
+    }
+    .mcard {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      background: var(--glass);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s;
+    }
+    .mcard:hover { transform: translateY(-5px); }
+    .mcard-glow {
+      position: absolute; top: -40px; right: -40px;
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,245,196,0.15), transparent 70%);
+      pointer-events: none;
+    }
+    .mcard-big {
+      font-family: var(--font-head);
+      font-size: 2.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--neon), var(--neon2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+    .mcard h4 { font-family: var(--font-head); font-size: 0.95rem; margin-bottom: 0.6rem; }
+    .mcard p { font-size: 0.85rem; color: var(--muted); }
+
+    /* ===================== CONTACT ===================== */
+    #contact {
+      background: linear-gradient(180deg, var(--bg2) 0%, var(--bg) 100%);
+    }
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: start;
+      margin-top: 4rem;
+    }
+    .contact-info h3 {
+      font-family: var(--font-head);
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+    }
+    .contact-info p { color: var(--muted); font-weight: 300; margin-bottom: 2rem; }
+    .contact-ways { display: flex; flex-direction: column; gap: 1rem; }
+    .cway {
+      display: flex; gap: 1rem; align-items: center;
+      padding: 1rem 1.2rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--glass);
+      transition: border-color 0.3s;
+    }
+    .cway:hover { border-color: rgba(0,245,196,0.4); }
+    .cway-icon { font-size: 1.2rem; }
+    .cway-label { font-size: 0.78rem; color: var(--muted); }
+    .cway-val { font-size: 0.9rem; font-weight: 500; }
+    .contact-form { display: flex; flex-direction: column; gap: 1rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    .form-group label { font-size: 0.78rem; color: var(--muted); letter-spacing: 0.04em; }
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      background: rgba(11,22,40,0.8);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem 1rem;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      -webkit-appearance: none;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      border-color: var(--neon);
+      box-shadow: 0 0 0 3px rgba(0,245,196,0.08);
+    }
+    .form-group textarea { resize: vertical; min-height: 100px; }
+    .form-submit {
+      padding: 0.9rem 2rem;
+      background: linear-gradient(135deg, var(--neon), var(--neon2));
+      color: var(--bg);
+      border: none;
+      border-radius: 99px;
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: box-shadow 0.3s, transform 0.2s;
+      align-self: flex-start;
+    }
+    .form-submit:hover {
+      box-shadow: 0 0 40px rgba(0,245,196,0.35);
+      transform: translateY(-2px);
+    }
+
+    /* ===================== FOOTER ===================== */
+    footer {
+      position: relative; z-index: 2;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 3rem 6vw 2rem;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 4rem;
+      margin-bottom: 3rem;
+    }
+    .footer-brand h2 {
+      font-family: var(--font-head);
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-bottom: 0.8rem;
+    }
+    .footer-brand h2 span { color: var(--neon); }
+    .footer-brand p { font-size: 0.88rem; color: var(--muted); max-width: 280px; line-height: 1.7; }
+    .footer-email {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      margin-top: 1rem;
+      font-size: 0.88rem;
+      color: var(--neon);
+    }
+    .footer-col h4 {
+      font-family: var(--font-head);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+      color: var(--text);
+    }
+    .footer-col ul { display: flex; flex-direction: column; gap: 0.7rem; }
+    .footer-col li a { font-size: 0.85rem; color: var(--muted); transition: color 0.25s; }
+    .footer-col li a:hover { color: var(--neon); }
+    .footer-bottom {
+      border-top: 1px solid var(--border);
+      padding-top: 1.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* ===================== ANIMATIONS ===================== */
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-left {
+      opacity: 0;
+      transform: translateX(-40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal-left.visible { opacity: 1; transform: translateX(0); }
+    .reveal-right {
+      opacity: 0;
+      transform: translateX(40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal-right.visible { opacity: 1; transform: translateX(0); }
+    .stagger-1 { transition-delay: 0.1s; }
+    .stagger-2 { transition-delay: 0.2s; }
+    .stagger-3 { transition-delay: 0.3s; }
+    .stagger-4 { transition-delay: 0.4s; }
+    .stagger-5 { transition-delay: 0.5s; }
+
+    /* ===================== RESPONSIVE ===================== */
+    @media (max-width: 900px) {
+      .about-grid, .tech-layout, .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .services-grid { grid-template-columns: 1fr 1fr; }
+      .why-grid { grid-template-columns: 1fr; }
+      .why-card.highlight { grid-column: auto; }
+      .market-cards { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .form-row { grid-template-columns: 1fr; }
+      .orbit-wrap { width: 280px; height: 280px; }
+      .orbit-ring-3 { width: 280px; height: 280px; }
+      .orbit-ring-2 { width: 210px; height: 210px; }
+      .orbit-ring-1 { width: 130px; height: 130px; }
+    }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .services-grid { grid-template-columns: 1fr; }
+      .hero-stats { gap: 2rem; }
+      .tech-diagram { height: 300px; }
+      .about-card { position: static; margin-top: 1rem; }
+    }
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: 72px; left: 0; right: 0;
+      background: rgba(3,6,15,0.98);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 2rem 6vw;
+      z-index: 99;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a { font-size: 1.1rem; font-weight: 600; color: var(--muted); }
+    .mobile-menu a:hover { color: var(--neon); }
+
+    /* Loading spinner for form */
+    .spinner { display: none; width: 18px; height: 18px; border: 2px solid rgba(3,6,15,0.3); border-top-color: var(--bg); border-radius: 50%; animation: spin 0.8s linear infinite; margin-left: 0.5rem; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .form-msg { font-size: 0.85rem; color: var(--neon); display: none; padding: 0.6rem 1rem; border: 1px solid var(--border); border-radius: 10px; background: rgba(0,245,196,0.05); }
+  </style>
+</head>
+<body>
+
+<!-- Background Canvas -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#hero" class="nav-logo">actome<span>.ai</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#technology">Technology</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#why">Why Us</a></li>
+    <li><a href="#contact" class="nav-cta">Get Started</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about" onclick="toggleMenu()">About</a>
+  <a href="#technology" onclick="toggleMenu()">Technology</a>
+  <a href="#services" onclick="toggleMenu()">Services</a>
+  <a href="#why" onclick="toggleMenu()">Why Us</a>
+  <a href="#contact" onclick="toggleMenu()">Get Started</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-badge">Next-Gen Drug Discovery Platform</div>
+  <h1 class="hero-title">
+    Accelerating Science<br/>
+    <span class="accent">with Biological AI</span>
+  </h1>
+  <p class="hero-sub">
+    Actome combines artificial intelligence with systems biology to dramatically accelerate drug discovery, improve clinical outcomes, and reduce experimental burden.
+  </p>
+  <div class="hero-actions">
+    <a href="#contact" class="btn-primary">Book a Demo</a>
+    <a href="#about" class="btn-outline">Learn More</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-num counter" data-target="40">0</div><sup style="color:var(--neon);font-family:var(--font-head);font-size:1.5rem;font-weight:800;">%+</sup>
+      <div class="stat-label">Cost Reduction</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num counter" data-target="70">0</div><sup style="color:var(--neon);font-family:var(--font-head);font-size:1.5rem;font-weight:800;">%</sup>
+      <div class="stat-label">Faster Turnaround</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" style="font-size:2rem;">$10B+</div>
+      <div class="stat-label">Market by 2030</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num counter" data-target="3">0</div>
+      <div class="stat-label">Disease Areas Validated</div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-visual reveal-left">
+      <div class="about-img-wrap">
+        <img src="https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?w=800&q=80" alt="Lab research" />
+      </div>
+      <div class="about-card">
+        <div class="about-card-num">10+</div>
+        <div class="about-card-text">Therapeutic programs<br/>accelerated</div>
+      </div>
+    </div>
+    <div class="about-content reveal-right">
+      <div class="section-label">About Actome</div>
+      <h2 class="section-title">AI-Augmented Clinical Development</h2>
+      <p class="section-desc">
+        Actome is an AI-augmented clinical development platform designed to transform modern drug discovery and translational research. By integrating multi-modal biological data with advanced computational biology and deep learning, Actome enables faster, smarter, and more accurate decision-making.
+      </p>
+      <p style="color:var(--muted);font-size:0.95rem;margin-top:1rem;font-weight:300;">
+        Successfully validated across oncology, immunology, and infectious disease programs — delivering accelerated timelines and unlocking new therapeutic opportunities.
+      </p>
+      <div class="pills">
+        <span class="pill">Oncology</span>
+        <span class="pill">Immunology</span>
+        <span class="pill">Infectious Disease</span>
+        <span class="pill">Systems Biology</span>
+        <span class="pill">Deep Learning</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div style="text-align:center;max-width:640px;margin:0 auto;" class="reveal">
+    <div class="section-label" style="justify-content:center;">What We Offer</div>
+    <h2 class="section-title">End-to-End Drug Discovery Services</h2>
+    <p class="section-desc" style="margin:0 auto;">From molecular modeling to systemic analysis — a comprehensive AI-driven suite across the entire drug discovery continuum.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal stagger-1">
+      <div class="service-icon">🔬</div>
+      <h3>Molecular & In Vitro Modeling</h3>
+      <p>Predict and model molecular interactions with unprecedented accuracy using deep learning on multi-modal biological datasets.</p>
+      <ul class="service-list">
+        <li>Protein structure prediction</li>
+        <li>Drug interaction modeling</li>
+        <li>IC50 / EC50 prediction</li>
+        <li>PK/PD profiling</li>
+        <li>Pathway modeling</li>
+      </ul>
+    </div>
+    <div class="service-card reveal stagger-2">
+      <div class="service-icon">🐭</div>
+      <h3>In Vivo Modeling</h3>
+      <p>Optimize preclinical studies through AI-driven disease progression modeling, reducing animal dependency while maintaining rigorous scientific standards.</p>
+      <ul class="service-list">
+        <li>Disease progression simulation</li>
+        <li>Toxicity prediction</li>
+        <li>Experimental design refinement</li>
+        <li>Reduced animal usage</li>
+      </ul>
+    </div>
+    <div class="service-card reveal stagger-3">
+      <div class="service-icon">🧬</div>
+      <h3>System-Level Research</h3>
+      <p>Analyze complex biological systems at scale — from drug-drug interactions to novel biomarker discovery across therapeutic areas.</p>
+      <ul class="service-list">
+        <li>DDI prediction</li>
+        <li>Biomarker discovery</li>
+        <li>Off-target identification</li>
+        <li>Drug repurposing</li>
+      </ul>
+    </div>
+    <div class="service-card reveal stagger-2">
+      <div class="service-icon">🏢</div>
+      <h3>Use Cases</h3>
+      <p>Actome serves a broad ecosystem of life sciences organizations seeking data-driven competitive advantages.</p>
+      <ul class="service-list">
+        <li>Pharma companies</li>
+        <li>Biotech startups</li>
+        <li>CROs</li>
+        <li>Research institutions</li>
+      </ul>
+    </div>
+    <div class="service-card reveal stagger-3">
+      <div class="service-icon">🤝</div>
+      <h3>Partnership Models</h3>
+      <p>Flexible engagement models designed to fit your organization's needs, scale, and development stage.</p>
+      <ul class="service-list">
+        <li>Project-based engagements</li>
+        <li>Technology licensing</li>
+        <li>Co-development programs</li>
+        <li>Pilot studies</li>
+      </ul>
+    </div>
+    <div class="service-card reveal stagger-4" style="border-color:rgba(0,245,196,0.25);background:linear-gradient(135deg,rgba(0,245,196,0.05),rgba(0,170,255,0.03));">
+      <div class="service-icon" style="background:rgba(0,245,196,0.15);">⚡</div>
+      <h3>Pilot Study Program</h3>
+      <p>Start with a focused pilot on your most pressing research question. Validate Actome's capabilities risk-free before committing to a full engagement.</p>
+      <div style="margin-top:1.5rem;">
+        <a href="#contact" class="btn-primary" style="padding:0.6rem 1.4rem;font-size:0.85rem;">Request Pilot</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TECHNOLOGY -->
+<section id="technology">
+  <div class="tech-layout">
+    <div class="reveal-left">
+      <div class="section-label">Our Technology</div>
+      <h2 class="section-title">Hybrid Intelligence Engine</h2>
+      <p class="section-desc">
+        At the core of Actome is a proprietary architecture that bridges validated biological pathways with advanced AI/ML layers — creating a multi-layered biological intelligence engine.
+      </p>
+      <div class="tech-features">
+        <div class="tech-feature">
+          <span class="tf-icon">🧫</span>
+          <div>
+            <h4>Systems Biology Foundation</h4>
+            <p>Built on validated biological pathways and mechanisms, ensuring predictions are grounded in real-world biological truth.</p>
+          </div>
+        </div>
+        <div class="tech-feature">
+          <span class="tf-icon">🤖</span>
+          <div>
+            <h4>AI/ML Intelligence Layer</h4>
+            <p>Deep learning, predictive modeling, and pattern recognition applied to multi-modal biological data at scale.</p>
+          </div>
+        </div>
+        <div class="tech-feature">
+          <span class="tf-icon">⚗️</span>
+          <div>
+            <h4>PK/PD Simulation</h4>
+            <p>Model pharmacokinetics and pharmacodynamics with high precision across complex biological systems.</p>
+          </div>
+        </div>
+        <div class="tech-feature">
+          <span class="tf-icon">🎯</span>
+          <div>
+            <h4>Early Off-Target Detection</h4>
+            <p>Identify safety and selectivity issues early in the development lifecycle — before costly late-stage failures.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tech-diagram reveal-right">
+      <div class="orbit-wrap">
+        <div class="orbit-center">ACTOME<br/>ENGINE</div>
+        <div class="orbit-ring orbit-ring-1">
+          <div class="orbit-dot"></div>
+        </div>
+        <div class="orbit-ring orbit-ring-2">
+          <div class="orbit-dot"></div>
+        </div>
+        <div class="orbit-ring orbit-ring-3">
+          <div class="orbit-dot"></div>
+        </div>
+        <div class="orbit-label ol1">PK/PD Model</div>
+        <div class="orbit-label ol2">Deep Learning</div>
+        <div class="orbit-label ol3">Biomarkers</div>
+        <div class="orbit-label ol4">Target ID</div>
+        <div class="orbit-label ol5">DDI</div>
+        <div class="orbit-label ol6">Toxicity</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section id="why">
+  <div style="text-align:center;max-width:640px;margin:0 auto 4rem;" class="reveal">
+    <div class="section-label" style="justify-content:center;">Why Actome</div>
+    <h2 class="section-title">Built Where AI Meets Biology</h2>
+    <p class="section-desc" style="margin:0 auto;">Over 90% of drug candidates fail in clinical stages. Actome is changing that equation — radically.</p>
+  </div>
+  <div class="why-grid">
+    <div class="why-card highlight reveal">
+      <h3>The Actome Advantage</h3>
+      <div class="why-metric">
+        <div class="metric-item">
+          <div class="metric-num">40%+</div>
+          <div class="metric-desc">Cost Reduction vs. traditional methods</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-num">70%</div>
+          <div class="metric-desc">Faster turnaround times</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-num">90%</div>
+          <div class="metric-desc">Drug failure rate we help prevent</div>
+        </div>
+      </div>
+    </div>
+    <div class="why-card reveal stagger-1">
+      <h3>Traditional Approaches ❌</h3>
+      <ul class="check-list" style="--check-color: #ff5566;">
+        <li style="--neon:#ff5566">Time-consuming iterative lab testing</li>
+        <li style="--neon:#ff5566">Cost-intensive experimental programs</li>
+        <li style="--neon:#ff5566">Poor efficacy prediction at clinical stage</li>
+        <li style="--neon:#ff5566">High animal model dependency</li>
+        <li style="--neon:#ff5566">Late-stage toxicity discoveries</li>
+      </ul>
+    </div>
+    <div class="why-card reveal stagger-2">
+      <h3>Actome Enables ✓</h3>
+      <ul class="check-list">
+        <li>Faster turnaround time across all stages</li>
+        <li>Higher predictive accuracy from day one</li>
+        <li>Reduced experimental redundancy</li>
+        <li>Significantly lower animal model usage</li>
+        <li>Early safety & selectivity insight</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- MARKET -->
+<section id="market">
+  <div style="max-width:600px;" class="reveal">
+    <div class="section-label">Market Opportunity</div>
+    <h2 class="section-title">A $10B+ Market, Rapidly Expanding</h2>
+    <p class="section-desc">Positioned at the intersection of AI, biology, and clinical strategy — where the largest opportunity in biopharma history is emerging.</p>
+  </div>
+  <div class="market-cards">
+    <div class="mcard reveal stagger-1">
+      <div class="mcard-glow"></div>
+      <div class="mcard-big">$12B</div>
+      <h4>AI Drug Discovery Market</h4>
+      <p>Projected market size by 2030, growing from ~$1.5–2B in 2023</p>
+    </div>
+    <div class="mcard reveal stagger-2">
+      <div class="mcard-glow"></div>
+      <div class="mcard-big">$75B+</div>
+      <h4>CRO Market</h4>
+      <p>Global contract research organization market, growing at 8–10% CAGR annually</p>
+    </div>
+    <div class="mcard reveal stagger-3">
+      <div class="mcard-glow"></div>
+      <div class="mcard-big">90%</div>
+      <h4>Drug Candidate Failure Rate</h4>
+      <p>Largely due to poor efficacy prediction, toxicity, and incorrect target selection — all addressable with Actome</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-grid">
+    <div class="reveal-left">
+      <div class="section-label">Contact Us</div>
+      <div class="contact-info">
+        <h3>Let's Accelerate Your Next Breakthrough</h3>
+        <p>Whether you're a pharma company, biotech startup, or research institution — let's explore what Actome can do for your pipeline.</p>
+      </div>
+      <div class="contact-ways">
+        <div class="cway">
+          <span class="cway-icon">📧</span>
+          <div>
+            <div class="cway-label">Email Us</div>
+            <div class="cway-val">connect@actome.ai</div>
+          </div>
+        </div>
+        <div class="cway">
+          <span class="cway-icon">🗓️</span>
+          <div>
+            <div class="cway-label">Schedule</div>
+            <div class="cway-val">Book a Demo</div>
+          </div>
+        </div>
+        <div class="cway">
+          <span class="cway-icon">🧪</span>
+          <div>
+            <div class="cway-label">Pilot Program</div>
+            <div class="cway-val">Request a Pilot Study</div>
+          </div>
+        </div>
+        <div class="cway">
+          <span class="cway-icon">🤝</span>
+          <div>
+            <div class="cway-label">Partnerships</div>
+            <div class="cway-val">Explore Co-development</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal-right">
+      <div class="contact-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" id="fname" placeholder="Dr. Jane" />
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" id="lname" placeholder="Smith" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="email" placeholder="jane@pharma.com" />
+        </div>
+        <div class="form-group">
+          <label>Organization</label>
+          <input type="text" id="org" placeholder="Your company or institution" />
+        </div>
+        <div class="form-group">
+          <label>I am interested in</label>
+          <select id="interest">
+            <option value="">Select an option...</option>
+            <option>Book a Demo</option>
+            <option>Request Pilot Study</option>
+            <option>Explore Partnerships</option>
+            <option>Licensing</option>
+            <option>General Inquiry</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Message</label>
+          <textarea id="message" placeholder="Tell us about your research goals..."></textarea>
+        </div>
+        <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+          <button class="form-submit" onclick="submitForm()">
+            Send Message
+            <span class="spinner" id="spinner"></span>
+          </button>
+          <div class="form-msg" id="formMsg">✓ Message sent! We'll be in touch shortly.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <h2>actome<span>.ai</span></h2>
+      <p>AI-augmented clinical development platform combining systems biology with deep learning to accelerate drug discovery.</p>
+      <a href="mailto:connect@actome.ai" class="footer-email">📧 connect@actome.ai</a>
+    </div>
+    <div class="footer-col">
+      <h4>Navigation</h4>
+      <ul>
+        <li><a href="#hero">Home</a></li>
+        <li><a href="#about">About Us</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#technology">Technology</a></li>
+        <li><a href="#why">Why Actome</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="#services">Molecular Modeling</a></li>
+        <li><a href="#services">In Vivo Modeling</a></li>
+        <li><a href="#services">System-Level Research</a></li>
+        <li><a href="#services">Biomarker Discovery</a></li>
+        <li><a href="#services">Drug Repurposing</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 actome.ai — All Rights Reserved</span>
+    <span>AI-First Drug Discovery</span>
+  </div>
+</footer>
+
+<script>
+/* ===================== CANVAS PARTICLES ===================== */
+(function() {
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [], connections = [];
+  const PARTICLE_COUNT = 80;
+  const MAX_DIST = 150;
+  const NEON = '#00f5c4';
+  const NEON2 = '#00aaff';
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function createParticles() {
+    particles = [];
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      particles.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4,
+        r: Math.random() * 2 + 1,
+        color: Math.random() > 0.5 ? NEON : NEON2,
+        alpha: Math.random() * 0.5 + 0.2
+      });
+    }
+  }
+
+  function drawGlow(x, y, r, color, alpha) {
+    const grad = ctx.createRadialGradient(x, y, 0, x, y, r * 4);
+    grad.addColorStop(0, color.replace(')', `,${alpha})`).replace('rgb', 'rgba').replace('#', 'rgba(').replace('rgba(', 'rgba('));
+    // simpler approach:
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.globalAlpha = alpha;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Draw connections
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < MAX_DIST) {
+          const alpha = (1 - dist / MAX_DIST) * 0.15;
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = NEON;
+          ctx.globalAlpha = alpha;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+      }
+    }
+
+    // Draw particles
+    particles.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = p.alpha;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < 0 || p.x > W) p.vx *= -1;
+      if (p.y < 0 || p.y > H) p.vy *= -1;
+    });
+
+    requestAnimationFrame(animate);
+  }
+
+  resize();
+  createParticles();
+  animate();
+  window.addEventListener('resize', () => { resize(); createParticles(); });
+
+  // Mouse interaction
+  let mouseX = -999, mouseY = -999;
+  document.addEventListener('mousemove', e => {
+    mouseX = e.clientX; mouseY = e.clientY;
+    particles.forEach(p => {
+      const dx = p.x - mouseX, dy = p.y - mouseY;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 80) {
+        p.vx += dx / dist * 0.05;
+        p.vy += dy / dist * 0.05;
+        const speed = Math.sqrt(p.vx*p.vx + p.vy*p.vy);
+        if (speed > 1.5) { p.vx /= speed * 0.8; p.vy /= speed * 0.8; }
+      }
+    });
+  });
+})();
+
+/* ===================== NAV SCROLL ===================== */
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('nav');
+  nav.classList.toggle('scrolled', window.scrollY > 40);
+});
+
+/* ===================== REVEAL ON SCROLL ===================== */
+const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+revealEls.forEach(el => observer.observe(el));
+
+/* ===================== COUNTER ANIMATION ===================== */
+function animateCounter(el) {
+  const target = parseInt(el.dataset.target);
+  let current = 0;
+  const duration = 1800;
+  const step = target / (duration / 16);
+  const timer = setInterval(() => {
+    current += step;
+    if (current >= target) { current = target; clearInterval(timer); }
+    el.textContent = Math.floor(current);
+  }, 16);
+}
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { animateCounter(e.target); counterObserver.unobserve(e.target); }
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('.counter').forEach(el => counterObserver.observe(el));
+
+/* ===================== MOBILE MENU ===================== */
+function toggleMenu() {
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+
+/* ===================== FORM SUBMIT ===================== */
+function submitForm() {
+  const fname = document.getElementById('fname').value;
+  const email = document.getElementById('email').value;
+  if (!fname || !email) { alert('Please fill in your name and email.'); return; }
+  const spinner = document.getElementById('spinner');
+  const msg = document.getElementById('formMsg');
+  spinner.style.display = 'inline-block';
+  setTimeout(() => {
+    spinner.style.display = 'none';
+    msg.style.display = 'block';
+    ['fname','lname','email','org','interest','message'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+  }, 1500);
+}
+</script>
+</body>
+</html>
